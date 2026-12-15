@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}School Clubs{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--board:#17332b;--board2:#1f443a;--chalk:#eef3ee;--paper:#f4f5f1;--card:#fff;--ink:#1b2420;--mute:#66726c;--line:#dde2dc;--amber:#f2b33d;--ok:#1d7a4f;--bad:#b3392f;--r:10px}
+@media(prefers-color-scheme:dark){:root{--paper:#121a17;--card:#19231f;--ink:#e8eee9;--mute:#8e9b94;--line:#2a3833}}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--paper);color:var(--ink);display:flex;min-height:100vh}
+aside{width:230px;background:var(--board);color:var(--chalk);padding:28px 18px;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside h1{font-size:22px;font-weight:800;line-height:1.1;margin-bottom:4px}
+aside small{color:#9db5aa;display:block;margin-bottom:30px}
+aside a{display:block;padding:10px 12px;border-radius:8px;color:var(--chalk);text-decoration:none;margin-bottom:4px}
+aside a:hover{background:var(--board2)}
+aside a.on{background:var(--amber);color:#2b2108;font-weight:600}
+main{flex:1;padding:36px clamp(18px,4vw,48px);max-width:1000px}
+h2{font-size:30px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--mute);margin-bottom:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:20px}
+form.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mute);flex:1;min-width:160px}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px;background:var(--board);color:var(--chalk);cursor:pointer}
+button:hover{background:var(--board2)}button:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:400;font-size:14px}
+.empty{color:var(--mute);padding:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tile{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--card)}
+.tile b{font-size:18px}.tile p{color:var(--mute);font-size:14px;margin-top:4px}
+.chip{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:13px;margin:6px 6px 0 0}
+.stat{font-size:44px;font-weight:800;line-height:1}
+#toast{position:fixed;bottom:22px;right:22px;padding:12px 18px;border-radius:8px;color:#fff;transform:translateY(90px);transition:transform .25s;max-width:320px}
+#toast.show{transform:none}#toast.ok{background:var(--ok)}#toast.err{background:var(--bad)}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;gap:6px;flex-wrap:wrap;padding:14px}aside h1{width:100%;margin:0}aside small{display:none}aside a{margin:0}}
+@media(prefers-reduced-motion:reduce){ #toast{transition:none}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>School Clubs</h1><small>Students and activities</small>
+  <a href="/" class="{{ 'on' if request.path == '/' }}">Overview</a>
+  <a href="/students" class="{{ 'on' if request.path == '/students' }}">Students</a>
+  <a href="/clubs" class="{{ 'on' if request.path == '/clubs' }}">Clubs</a>
+  <a href="/register" class="{{ 'on' if request.path == '/register' }}">Join a club</a>
+</aside>
+<main>{% block content %}{% endblock %}</main>
+<div id="toast" role="status"></div>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+let toastTimer;
+function toast(msg, ok = true) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (ok ? 'ok' : 'err');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', 3000);
+}
+async function getJSON(url) { return (await fetch(url)).json(); }
+async function postForm(url, form) {
+  const btn = form.querySelector('button'); btn.disabled = true;
+  try {
+    const data = await (await fetch(url, {method: 'POST', body: new FormData(form)})).json();
+    toast(data.message, data.success);
+    if (data.success) form.reset();
+    return data;
+  } catch { toast('Network error. Try again.', false); return {success: false}; }
+  finally { btn.disabled = false; }
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

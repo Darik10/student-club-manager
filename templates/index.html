@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h2>Overview</h2>
+<p class="sub">What is happening across the school's clubs.</p>
+<div class="grid">
+  <div class="tile"><div class="stat" id="n-students">-</div><p>Students enrolled</p></div>
+  <div class="tile"><div class="stat" id="n-clubs">-</div><p>Clubs running</p></div>
+  <div class="tile"><div class="stat" id="n-members">-</div><p>Club memberships</p></div>
+</div>
+<div class="card" style="margin-top:20px">
+  <b>Get started</b>
+  <p class="sub" style="margin:6px 0 14px">Add students and clubs first, then place each student in a club.</p>
+  <a href="/students"><button type="button">Add a student</button></a>
+  <a href="/clubs"><button type="button">Add a club</button></a>
+  <a href="/register"><button type="button">Join a club</button></a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(async () => {
+  const [s, c, m] = await Promise.all([getJSON('/api/students'), getJSON('/api/clubs'), getJSON('/api/memberships')]);
+  $('#n-students').textContent = s.students.length;
+  $('#n-clubs').textContent = c.clubs.length;
+  $('#n-members').textContent = m.memberships.length;
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block title %}Join a club{% endblock %}
+{% block content %}
+<h2>Join a club</h2>
+<p class="sub">Place a student in a club.</p>
+<div class="card">
+  <form class="row" id="f">
+    <label>Student<select name="student_id" id="students" required></select></label>
+    <label>Club<select name="club_id" id="clubs" required></select></label>
+    <button>Register</button>
+  </form>
+</div>
+<div class="card"><b>Current members</b><div id="members"></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadOptions() {
+  const d = await getJSON('/api/register_clubs');
+  const opt = (list, label) => '<option value="">Choose...</option>' + list.map(x => `<option value="${x.id}">${esc(x[label])}</option>`).join('');
+  $('#students').innerHTML = opt(d.students, 'name');
+  $('#clubs').innerHTML = opt(d.clubs, 'club_name');
+}
+async function loadMembers() {
+  const {memberships} = await getJSON('/api/memberships');
+  if (!memberships.length) { $('#members').innerHTML = '<div class="empty">Nobody has joined a club yet.</div>'; return; }
+  const byClub = {};
+  memberships.forEach(m => (byClub[m.club] ||= []).push(m.student));
+  $('#members').innerHTML = Object.entries(byClub).map(([club, names]) =>
+    `<p style="margin-top:14px"><b>${esc(club)}</b> (${names.length})<br>${names.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</p>`).join('');
+}
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ((await postForm('/api/register_clubs', e.target)).success) { loadOptions(); loadMembers(); }
+});
+loadOptions(); loadMembers();
+</script>
+{% endblock %}

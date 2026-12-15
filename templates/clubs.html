@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}Clubs{% endblock %}
+{% block content %}
+<h2>Clubs</h2>
+<p class="sub">Create a club and say what it does.</p>
+<div class="card">
+  <form class="row" id="f">
+    <label>Club name<input name="name" required placeholder="Chess club"></label>
+    <label>Activity<input name="activity" placeholder="Weekly matches on Thursday"></label>
+    <button>Add club</button>
+  </form>
+</div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden>No clubs yet. Add the first one above.</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function load() {
+  const {clubs} = await getJSON('/api/clubs');
+  $('#grid').innerHTML = clubs.map(c => `<div class="tile"><b>${esc(c.club_name)}</b><p>${esc(c.activity || 'No activity listed')}</p></div>`).join('');
+  $('#empty').hidden = clubs.length > 0;
+}
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ((await postForm('/api/clubs', e.target)).success) load();
+});
+load();
+</script>
+{% endblock %}

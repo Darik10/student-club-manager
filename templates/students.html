@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h2>Students</h2>
+<p class="sub">Everyone enrolled. Age is optional.</p>
+<div class="card">
+  <form class="row" id="f">
+    <label>Name<input name="name" required placeholder="Full name"></label>
+    <label style="max-width:120px;min-width:100px">Age<input name="age" type="number" min="1" max="99"></label>
+    <button>Add student</button>
+  </form>
+</div>
+<div class="card">
+  <label style="margin-bottom:12px">Search<input id="q" placeholder="Type a name"></label>
+  <table><thead><tr><th>ID</th><th>Name</th><th>Age</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="empty" id="empty" hidden>No students match. Add one above.</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let all = [];
+function draw() {
+  const q = $('#q').value.toLowerCase();
+  const list = all.filter(s => s.name.toLowerCase().includes(q));
+  $('#rows').innerHTML = list.map(s => `<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.age ?? '-')}</td></tr>`).join('');
+  $('#empty').hidden = list.length > 0;
+}
+async function load() { all = (await getJSON('/api/students')).students; draw(); }
+$('#q').addEventListener('input', draw);
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ((await postForm('/api/students', e.target)).success) load();
+});
+load();
+</script>
+{% endblock %}
