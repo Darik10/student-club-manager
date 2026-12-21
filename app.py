@@ -118,6 +118,7 @@ def add_clubs():
 
 
 
+# register club for students
 @app.route("/api/register_clubs", methods=["GET", "POST"])
 def register_clubs():
     if request.method == "POST":
